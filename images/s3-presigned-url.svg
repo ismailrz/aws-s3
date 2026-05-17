@@ -1,0 +1,87 @@
+<svg width="860" height="460" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0,10 3.5,0 7" fill="#4A90E2"/>
+    </marker>
+    <marker id="arr-g" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0,10 3.5,0 7" fill="#27AE60"/>
+    </marker>
+    <marker id="arr-o" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0,10 3.5,0 7" fill="#FF9900"/>
+    </marker>
+    <filter id="sh">
+      <feDropShadow dx="2" dy="2" stdDeviation="3" flood-color="#00000020"/>
+    </filter>
+  </defs>
+
+  <rect width="860" height="460" fill="#F4F6F8" rx="12"/>
+  <rect x="0" y="0" width="860" height="54" fill="#232F3E" rx="12"/>
+  <rect x="0" y="42" width="860" height="12" fill="#232F3E"/>
+  <text x="430" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="white">S3 Pre-signed URLs — Temporary Secure Access</text>
+
+  <!-- Step 1: Client requests -->
+  <rect x="20" y="80" width="140" height="80" rx="10" fill="#232F3E" filter="url(#sh)"/>
+  <text x="90" y="108" text-anchor="middle" font-size="12" font-weight="bold" fill="white">Client</text>
+  <text x="90" y="126" text-anchor="middle" font-size="10" fill="#aaa">Browser / App</text>
+  <text x="90" y="142" text-anchor="middle" font-size="10" fill="#aaa">Mobile / Partner</text>
+
+  <!-- Arrow 1 -->
+  <line x1="160" y1="120" x2="240" y2="120" stroke="#4A90E2" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="200" y="112" text-anchor="middle" font-size="10" fill="#4A90E2" font-weight="bold">① Request URL</text>
+
+  <!-- Step 2: App Server -->
+  <rect x="240" y="80" width="170" height="120" rx="10" fill="#1565C0" filter="url(#sh)"/>
+  <text x="325" y="110" text-anchor="middle" font-size="13" font-weight="bold" fill="white">Your App Server</text>
+  <text x="325" y="130" text-anchor="middle" font-size="10" fill="#BDE0FF">Has AWS credentials</text>
+  <text x="325" y="146" text-anchor="middle" font-size="10" fill="#BDE0FF">(IAM Role / Access Key)</text>
+  <text x="325" y="162" text-anchor="middle" font-size="10" fill="#BDE0FF">Knows the S3 key</text>
+  <text x="325" y="178" text-anchor="middle" font-size="10" fill="#BDE0FF">and expiry time</text>
+
+  <!-- Arrow 2 -->
+  <line x1="410" y1="120" x2="490" y2="120" stroke="#27AE60" stroke-width="2" marker-end="url(#arr-g)"/>
+  <text x="450" y="112" text-anchor="middle" font-size="10" fill="#27AE60" font-weight="bold">② Signs URL</text>
+  <text x="450" y="128" text-anchor="middle" font-size="10" fill="#888">(locally, no API call)</text>
+
+  <!-- Signed URL box -->
+  <rect x="490" y="70" width="350" height="70" rx="8" fill="#FFF8EE" stroke="#FF9900" stroke-width="2" filter="url(#sh)"/>
+  <text x="665" y="95" text-anchor="middle" font-size="11" font-weight="bold" fill="#FF9900">③ Pre-signed URL returned to client</text>
+  <text x="510" y="112" font-size="9" fill="#555" font-family="monospace">https://bucket.s3.amazonaws.com/</text>
+  <text x="510" y="124" font-size="9" fill="#555" font-family="monospace">  file.pdf?X-Amz-Algorithm=...&amp;</text>
+  <text x="510" y="136" font-size="9" fill="#555" font-family="monospace">  X-Amz-Expires=3600&amp;X-Amz-Signature=...</text>
+
+  <!-- Arrow 3: Client returns -->
+  <line x1="325" y1="200" x2="325" y2="260" stroke="#555" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <line x1="90" y1="260" x2="90" y2="200" stroke="#555" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <line x1="90" y1="260" x2="325" y2="260" stroke="#555" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <polygon points="90,204 86,196 94,196" fill="#555"/>
+  <text x="207" y="278" text-anchor="middle" font-size="10" fill="#555">④ URL returned to client</text>
+
+  <!-- Arrow 4: Client uses URL directly on S3 -->
+  <line x1="160" y1="300" x2="640" y2="300" stroke="#E74C3C" stroke-width="2.5" marker-end="url(#arr)"/>
+  <rect x="280" y="283" width="230" height="22" rx="4" fill="#E74C3C"/>
+  <text x="395" y="298" text-anchor="middle" font-size="10" font-weight="bold" fill="white">⑤ Client uses URL directly (no server needed)</text>
+
+  <!-- S3 bucket -->
+  <rect x="640" y="265" width="190" height="120" rx="10" fill="#FF9900" filter="url(#sh)"/>
+  <text x="735" y="295" text-anchor="middle" font-size="13" font-weight="bold" fill="white">Amazon S3</text>
+  <text x="735" y="313" text-anchor="middle" font-size="10" fill="white">Validates signature</text>
+  <text x="735" y="328" text-anchor="middle" font-size="10" fill="white">Checks expiry</text>
+  <text x="735" y="343" text-anchor="middle" font-size="10" fill="white">Serves/accepts object</text>
+  <text x="735" y="360" text-anchor="middle" font-size="10" fill="#FFF3CD">✓ No AWS creds needed</text>
+  <text x="735" y="374" text-anchor="middle" font-size="10" fill="#FFF3CD">by the client!</text>
+
+  <!-- Arrow back: Response -->
+  <line x1="640" y1="380" x2="160" y2="380" stroke="#27AE60" stroke-width="2" marker-end="url(#arr-g)"/>
+  <text x="400" y="373" text-anchor="middle" font-size="10" fill="#27AE60" font-weight="bold">⑥ Direct GET/PUT/DELETE response from S3</text>
+
+  <rect x="90" y="340" width="70" height="60" rx="8" fill="#232F3E"/>
+  <text x="125" y="363" text-anchor="middle" font-size="10" fill="white">Client</text>
+  <text x="125" y="378" text-anchor="middle" font-size="10" fill="#aaa">receives</text>
+  <text x="125" y="391" text-anchor="middle" font-size="10" fill="#aaa">response</text>
+
+  <!-- Info panel -->
+  <rect x="20" y="415" width="820" height="38" rx="8" fill="white" stroke="#ddd" stroke-width="1"/>
+  <text x="28" y="430" font-size="11" font-weight="bold" fill="#333">SDK:</text>
+  <text x="65" y="430" font-size="10" fill="#555" font-family="monospace">url = s3.generate_presigned_url('get_object', Params={'Bucket': 'b', 'Key': 'k'}, ExpiresIn=3600)</text>
+  <text x="28" y="447" font-size="10" fill="#888">Max expiry: 7 days (SigV4) · Supports: GET, PUT, DELETE, HEAD · Share without exposing AWS credentials</text>
+</svg>

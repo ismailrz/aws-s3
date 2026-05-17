@@ -1,0 +1,116 @@
+<svg width="860" height="480" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0,10 3.5,0 7" fill="#4A90E2"/>
+    </marker>
+    <marker id="arr-g" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0,10 3.5,0 7" fill="#27AE60"/>
+    </marker>
+    <filter id="sh">
+      <feDropShadow dx="2" dy="2" stdDeviation="3" flood-color="#00000022"/>
+    </filter>
+  </defs>
+
+  <rect width="860" height="480" fill="#F4F6F8" rx="12"/>
+  <rect x="0" y="0" width="860" height="54" fill="#232F3E" rx="12"/>
+  <rect x="0" y="42" width="860" height="12" fill="#232F3E"/>
+  <text x="430" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="white">S3 Multipart Upload — Large Object Performance</text>
+
+  <!-- Left: Single PUT (bad for large objects) -->
+  <rect x="20" y="70" width="220" height="380" rx="10" fill="white" stroke="#E74C3C" stroke-width="2" filter="url(#sh)"/>
+  <rect x="20" y="70" width="220" height="36" rx="10" fill="#E74C3C"/>
+  <rect x="20" y="94" width="220" height="12" fill="#E74C3C"/>
+  <text x="130" y="94" text-anchor="middle" font-size="13" font-weight="bold" fill="white">Single PUT (Naive)</text>
+
+  <text x="130" y="130" text-anchor="middle" font-size="11" fill="#555">File: large-data.zip (5 GB)</text>
+
+  <!-- Single block -->
+  <rect x="45" y="148" width="170" height="150" rx="6" fill="#FDEDEC" stroke="#E74C3C" stroke-width="2"/>
+  <text x="130" y="230" text-anchor="middle" font-size="14" font-weight="bold" fill="#E74C3C">5 GB</text>
+  <text x="130" y="250" text-anchor="middle" font-size="11" fill="#E74C3C">Single request</text>
+  <text x="130" y="268" text-anchor="middle" font-size="10" fill="#888">All-or-nothing</text>
+
+  <!-- Arrow (upload) -->
+  <line x1="130" y1="298" x2="130" y2="328" stroke="#E74C3C" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="45" y="328" width="170" height="30" rx="4" fill="#FDEDEC" stroke="#E74C3C" stroke-width="1"/>
+  <text x="130" y="347" text-anchor="middle" font-size="11" fill="#E74C3C">S3 Bucket</text>
+
+  <text x="130" y="385" text-anchor="middle" font-size="11" font-weight="bold" fill="#E74C3C">Problems:</text>
+  <text x="130" y="400" text-anchor="middle" font-size="10" fill="#555">✗ Fails → restart all</text>
+  <text x="130" y="415" text-anchor="middle" font-size="10" fill="#555">✗ No parallelism</text>
+  <text x="130" y="430" text-anchor="middle" font-size="10" fill="#555">✗ Max 5 GB per PUT</text>
+  <text x="130" y="445" text-anchor="middle" font-size="10" fill="#555">✗ Network hiccup = fail</text>
+
+  <!-- Divider -->
+  <line x1="250" y1="70" x2="250" y2="450" stroke="#ddd" stroke-width="1" stroke-dasharray="5,4"/>
+
+  <!-- Right: Multipart upload (good) -->
+  <rect x="270" y="70" width="570" height="390" rx="10" fill="white" stroke="#27AE60" stroke-width="2" filter="url(#sh)"/>
+  <rect x="270" y="70" width="570" height="36" rx="10" fill="#27AE60"/>
+  <rect x="270" y="94" width="570" height="12" fill="#27AE60"/>
+  <text x="555" y="94" text-anchor="middle" font-size="13" font-weight="bold" fill="white">Multipart Upload (Recommended for &gt; 100 MB)</text>
+
+  <text x="555" y="126" text-anchor="middle" font-size="11" fill="#555">File: large-data.zip (5 GB) — split into parts (min 5 MB each, max 10,000 parts)</text>
+
+  <!-- Step labels -->
+  <text x="290" y="154" font-size="11" font-weight="bold" fill="#333">① CreateMultipartUpload → UploadId</text>
+  <text x="290" y="170" font-size="10" fill="#888">aws s3api create-multipart-upload --bucket my-bucket --key file.zip</text>
+
+  <!-- Parts in parallel -->
+  <text x="290" y="196" font-size="11" font-weight="bold" fill="#333">② Upload Parts in Parallel (each with PartNumber)</text>
+
+  <!-- Part blocks -->
+  <rect x="285" y="205" width="95" height="55" rx="6" fill="#EDF9EE" stroke="#27AE60" stroke-width="1.5"/>
+  <text x="332" y="228" text-anchor="middle" font-size="11" font-weight="bold" fill="#27AE60">Part 1</text>
+  <text x="332" y="244" text-anchor="middle" font-size="10" fill="#555">1.25 GB</text>
+  <text x="332" y="256" text-anchor="middle" font-size="9" fill="#888">ETag: abc…</text>
+
+  <rect x="390" y="205" width="95" height="55" rx="6" fill="#EDF9EE" stroke="#27AE60" stroke-width="1.5"/>
+  <text x="437" y="228" text-anchor="middle" font-size="11" font-weight="bold" fill="#27AE60">Part 2</text>
+  <text x="437" y="244" text-anchor="middle" font-size="10" fill="#555">1.25 GB</text>
+  <text x="437" y="256" text-anchor="middle" font-size="9" fill="#888">ETag: def…</text>
+
+  <rect x="495" y="205" width="95" height="55" rx="6" fill="#EDF9EE" stroke="#27AE60" stroke-width="1.5"/>
+  <text x="542" y="228" text-anchor="middle" font-size="11" font-weight="bold" fill="#27AE60">Part 3</text>
+  <text x="542" y="244" text-anchor="middle" font-size="10" fill="#555">1.25 GB</text>
+  <text x="542" y="256" text-anchor="middle" font-size="9" fill="#888">ETag: ghi…</text>
+
+  <rect x="600" y="205" width="95" height="55" rx="6" fill="#EDF9EE" stroke="#27AE60" stroke-width="1.5"/>
+  <text x="647" y="228" text-anchor="middle" font-size="11" font-weight="bold" fill="#27AE60">Part 4</text>
+  <text x="647" y="244" text-anchor="middle" font-size="10" fill="#555">1.25 GB</text>
+  <text x="647" y="256" text-anchor="middle" font-size="9" fill="#888">ETag: jkl…</text>
+
+  <!-- Parallel arrows down -->
+  <line x1="332" y1="260" x2="332" y2="298" stroke="#27AE60" stroke-width="1.5" stroke-dasharray="3,2"/>
+  <line x1="437" y1="260" x2="437" y2="298" stroke="#27AE60" stroke-width="1.5" stroke-dasharray="3,2"/>
+  <line x1="542" y1="260" x2="542" y2="298" stroke="#27AE60" stroke-width="1.5" stroke-dasharray="3,2"/>
+  <line x1="647" y1="260" x2="647" y2="298" stroke="#27AE60" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+  <!-- Merge arrow -->
+  <line x1="332" y1="298" x2="490" y2="298" stroke="#27AE60" stroke-width="1.5"/>
+  <line x1="647" y1="298" x2="490" y2="298" stroke="#27AE60" stroke-width="1.5"/>
+  <line x1="490" y1="298" x2="490" y2="320" stroke="#27AE60" stroke-width="2.5" marker-end="url(#arr-g)"/>
+
+  <text x="755" y="228" text-anchor="middle" font-size="10" fill="#888">All parallel,</text>
+  <text x="755" y="243" text-anchor="middle" font-size="10" fill="#888">retryable</text>
+  <text x="755" y="258" text-anchor="middle" font-size="10" fill="#888">independently</text>
+
+  <!-- Step 3: Complete -->
+  <text x="490" y="342" text-anchor="middle" font-size="11" font-weight="bold" fill="#333">③ CompleteMultipartUpload (send all ETags)</text>
+
+  <rect x="380" y="354" width="220" height="32" rx="6" fill="#27AE60"/>
+  <text x="490" y="375" text-anchor="middle" font-size="12" font-weight="bold" fill="white">S3 assembles object ✓</text>
+
+  <!-- Benefits -->
+  <rect x="285" y="400" width="540" height="50" rx="6" fill="#EDF9EE" stroke="#27AE60" stroke-width="1"/>
+  <text x="555" y="420" text-anchor="middle" font-size="11" font-weight="bold" fill="#27AE60">Benefits:</text>
+  <text x="290" y="436" font-size="10" fill="#333">✓ Resume on failure (retry individual part)</text>
+  <text x="290" y="448" font-size="10" fill="#333">✓ Parallel = faster uploads</text>
+  <text x="490" y="436" font-size="10" fill="#333">✓ Supports up to 5 TB objects</text>
+  <text x="490" y="448" font-size="10" fill="#333">✓ AWS CLI/SDK auto-enables for &gt;8MB</text>
+
+  <!-- AWS CLI note at bottom -->
+  <rect x="20" y="458" width="820" height="20" rx="4" fill="white" stroke="#ddd" stroke-width="1"/>
+  <text x="430" y="472" text-anchor="middle" font-size="10" fill="#555" font-family="monospace">aws s3 cp large-file.zip s3://my-bucket/  ← CLI auto-uses multipart. Python: TransferConfig(multipart_threshold=8*1024*1024)</text>
+</svg>

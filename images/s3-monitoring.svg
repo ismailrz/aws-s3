@@ -1,0 +1,108 @@
+<svg width="860" height="480" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0,10 3.5,0 7" fill="#4A90E2"/>
+    </marker>
+    <filter id="sh">
+      <feDropShadow dx="2" dy="2" stdDeviation="3" flood-color="#00000020"/>
+    </filter>
+  </defs>
+
+  <rect width="860" height="480" fill="#F4F6F8" rx="12"/>
+  <rect x="0" y="0" width="860" height="54" fill="#232F3E" rx="12"/>
+  <rect x="0" y="42" width="860" height="12" fill="#232F3E"/>
+  <text x="430" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="white">S3 Monitoring — CloudWatch, Access Logs &amp; CloudTrail</text>
+
+  <!-- CloudWatch Metrics -->
+  <rect x="20" y="70" width="250" height="340" rx="10" fill="white" stroke="#E74C3C" stroke-width="2" filter="url(#sh)"/>
+  <rect x="20" y="70" width="250" height="36" rx="10" fill="#E74C3C"/>
+  <rect x="20" y="94" width="250" height="12" fill="#E74C3C"/>
+  <text x="145" y="94" text-anchor="middle" font-size="13" font-weight="bold" fill="white">CloudWatch Metrics</text>
+
+  <text x="35" y="126" font-size="11" font-weight="bold" fill="#333">Storage Metrics (daily):</text>
+  <text x="35" y="142" font-size="10" fill="#555">• BucketSizeBytes — total size</text>
+  <text x="35" y="157" font-size="10" fill="#555">• NumberOfObjects — object count</text>
+
+  <line x1="30" y1="168" x2="260" y2="168" stroke="#eee" stroke-width="1"/>
+  <text x="35" y="186" font-size="11" font-weight="bold" fill="#333">Request Metrics (1 min):</text>
+  <text x="35" y="202" font-size="10" fill="#555">• AllRequests — total request count</text>
+  <text x="35" y="217" font-size="10" fill="#555">• GetRequests / PutRequests</text>
+  <text x="35" y="232" font-size="10" fill="#555">• 4xxErrors / 5xxErrors</text>
+  <text x="35" y="247" font-size="10" fill="#555">• TotalRequestLatency (ms)</text>
+  <text x="35" y="262" font-size="10" fill="#555">• FirstByteLatency (ms)</text>
+  <text x="35" y="277" font-size="10" fill="#555">• BytesDownloaded / BytesUploaded</text>
+
+  <line x1="30" y1="290" x2="260" y2="290" stroke="#eee" stroke-width="1"/>
+  <text x="35" y="308" font-size="11" font-weight="bold" fill="#333">Alarms (example):</text>
+  <rect x="35" y="315" width="220" height="28" rx="4" fill="#FDEDEC" stroke="#E74C3C" stroke-width="1"/>
+  <text x="45" y="328" font-size="9" fill="#555" font-family="monospace">4xxErrors &gt; 100 → SNS alert</text>
+  <text x="45" y="341" font-size="9" fill="#555" font-family="monospace">Latency &gt; 500ms → page oncall</text>
+
+  <text x="35" y="368" font-size="10" fill="#888">Enable Request Metrics in</text>
+  <text x="35" y="382" font-size="10" fill="#888">bucket settings (not free)</text>
+  <text x="35" y="396" font-size="10" fill="#888">~$0.01 per 1,000 requests</text>
+
+  <!-- S3 Access Logs -->
+  <rect x="295" y="70" width="250" height="340" rx="10" fill="white" stroke="#FF9900" stroke-width="2" filter="url(#sh)"/>
+  <rect x="295" y="70" width="250" height="36" rx="10" fill="#FF9900"/>
+  <rect x="295" y="94" width="250" height="12" fill="#FF9900"/>
+  <text x="420" y="94" text-anchor="middle" font-size="13" font-weight="bold" fill="white">S3 Server Access Logs</text>
+
+  <text x="310" y="126" font-size="11" font-weight="bold" fill="#333">What it logs:</text>
+  <text x="310" y="142" font-size="10" fill="#555">• Requester (IP, user-agent)</text>
+  <text x="310" y="157" font-size="10" fill="#555">• Bucket + key accessed</text>
+  <text x="310" y="172" font-size="10" fill="#555">• Operation (GET, PUT…)</text>
+  <text x="310" y="187" font-size="10" fill="#555">• HTTP status code</text>
+  <text x="310" y="202" font-size="10" fill="#555">• Bytes transferred</text>
+  <text x="310" y="217" font-size="10" fill="#555">• Request time, referrer</text>
+
+  <line x1="305" y1="228" x2="535" y2="228" stroke="#eee" stroke-width="1"/>
+  <text x="310" y="246" font-size="11" font-weight="bold" fill="#333">Log format sample:</text>
+  <rect x="305" y="252" width="230" height="70" rx="4" fill="#FFF8EE" stroke="#FF9900" stroke-width="1"/>
+  <text x="312" y="268" font-size="8" fill="#555" font-family="monospace">79a59df90 my-bucket</text>
+  <text x="312" y="280" font-size="8" fill="#555" font-family="monospace">[06/Feb/2024:00:00:38 +0000]</text>
+  <text x="312" y="292" font-size="8" fill="#555" font-family="monospace">192.0.2.3 AIDIODR... REST.GET</text>
+  <text x="312" y="304" font-size="8" fill="#555" font-family="monospace">.OBJECT photos/cat.jpg</text>
+  <text x="312" y="316" font-size="8" fill="#555" font-family="monospace">"GET /photos/cat.jpg" 200</text>
+
+  <text x="310" y="342" font-size="10" font-weight="bold" fill="#333">Setup:</text>
+  <text x="310" y="357" font-size="10" fill="#555">1. Choose log target bucket</text>
+  <text x="310" y="372" font-size="10" fill="#555">2. Set log prefix (e.g. logs/)</text>
+  <text x="310" y="387" font-size="10" fill="#555">3. Logs delivered best-effort</text>
+  <text x="310" y="402" font-size="10" fill="#888">⚠ Best-effort: not 100% complete</text>
+
+  <!-- CloudTrail -->
+  <rect x="570" y="70" width="270" height="340" rx="10" fill="white" stroke="#8E44AD" stroke-width="2" filter="url(#sh)"/>
+  <rect x="570" y="70" width="270" height="36" rx="10" fill="#8E44AD"/>
+  <rect x="570" y="94" width="270" height="12" fill="#8E44AD"/>
+  <text x="705" y="94" text-anchor="middle" font-size="13" font-weight="bold" fill="white">AWS CloudTrail</text>
+
+  <text x="585" y="126" font-size="11" font-weight="bold" fill="#333">API-level logging:</text>
+  <text x="585" y="142" font-size="10" fill="#555">• Who made the call (IAM identity)</text>
+  <text x="585" y="157" font-size="10" fill="#555">• When (timestamp)</text>
+  <text x="585" y="172" font-size="10" fill="#555">• What API (CreateBucket,</text>
+  <text x="585" y="186" font-size="10" fill="#555">   PutBucketPolicy, GetObject…)</text>
+  <text x="585" y="201" font-size="10" fill="#555">• Source IP</text>
+  <text x="585" y="216" font-size="10" fill="#555">• Request/response parameters</text>
+
+  <line x1="580" y1="228" x2="830" y2="228" stroke="#eee" stroke-width="1"/>
+  <text x="585" y="246" font-size="11" font-weight="bold" fill="#333">Event types:</text>
+  <rect x="585" y="252" width="240" height="24" rx="4" fill="#F5EEF8" stroke="#8E44AD" stroke-width="1"/>
+  <text x="705" y="268" text-anchor="middle" font-size="10" fill="#8E44AD" font-weight="bold">Management Events (free)</text>
+  <text x="585" y="287" font-size="10" fill="#555">CreateBucket, DeleteBucket,</text>
+  <text x="585" y="301" font-size="10" fill="#555">PutBucketPolicy, PutBucketAcl…</text>
+
+  <rect x="585" y="312" width="240" height="24" rx="4" fill="#F5EEF8" stroke="#8E44AD" stroke-width="1"/>
+  <text x="705" y="328" text-anchor="middle" font-size="10" fill="#8E44AD" font-weight="bold">Data Events (paid)</text>
+  <text x="585" y="347" font-size="10" fill="#555">GetObject, PutObject, DeleteObject</text>
+  <text x="585" y="361" font-size="10" fill="#555">~$0.10 per 100K data events</text>
+
+  <text x="585" y="385" font-size="10" font-weight="bold" fill="#333">Use for:</text>
+  <text x="585" y="400" font-size="10" fill="#555">Security audits, compliance,</text>
+  <text x="585" y="414" font-size="10" fill="#555">incident investigation</text>
+
+  <!-- Bottom row: Tips -->
+  <rect x="20" y="425" width="820" height="45" rx="8" fill="white" stroke="#ddd" stroke-width="1"/>
+  <text x="430" y="443" text-anchor="middle" font-size="11" font-weight="bold" fill="#333">Pro Tip — Combine all three for full observability:</text>
+  <text x="430" y="461" text-anchor="middle" font-size="10" fill="#555">CloudWatch Metrics → real-time performance alerting  |  Access Logs → detailed request forensics  |  CloudTrail → security &amp; compliance audit</text>
+</svg>

@@ -1,0 +1,127 @@
+<svg width="860" height="500" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0,10 3.5,0 7" fill="#4A90E2"/>
+    </marker>
+    <marker id="arr-o" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0,10 3.5,0 7" fill="#FF9900"/>
+    </marker>
+    <marker id="arr-g" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0,10 3.5,0 7" fill="#27AE60"/>
+    </marker>
+    <filter id="sh">
+      <feDropShadow dx="2" dy="2" stdDeviation="3" flood-color="#00000020"/>
+    </filter>
+  </defs>
+
+  <rect width="860" height="500" fill="#F4F6F8" rx="12"/>
+  <rect x="0" y="0" width="860" height="54" fill="#232F3E" rx="12"/>
+  <rect x="0" y="42" width="860" height="12" fill="#232F3E"/>
+  <text x="430" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="white">S3 Event Notifications — Trigger-Driven Architecture</text>
+
+  <!-- S3 Bucket -->
+  <rect x="30" y="90" width="210" height="280" rx="10" fill="white" stroke="#FF9900" stroke-width="2" filter="url(#sh)"/>
+  <rect x="30" y="90" width="210" height="36" rx="10" fill="#FF9900"/>
+  <rect x="30" y="114" width="210" height="12" fill="#FF9900"/>
+  <text x="135" y="114" text-anchor="middle" font-size="13" font-weight="bold" fill="white">S3 Bucket Events</text>
+
+  <text x="50" y="148" font-size="11" font-weight="bold" fill="#333">Object Created:</text>
+  <text x="50" y="164" font-size="10" fill="#555">s3:ObjectCreated:Put</text>
+  <text x="50" y="179" font-size="10" fill="#555">s3:ObjectCreated:Post</text>
+  <text x="50" y="194" font-size="10" fill="#555">s3:ObjectCreated:Copy</text>
+  <text x="50" y="209" font-size="10" fill="#555">s3:ObjectCreated:CompleteMultipart</text>
+
+  <line x1="40" y1="220" x2="230" y2="220" stroke="#eee" stroke-width="1"/>
+  <text x="50" y="238" font-size="11" font-weight="bold" fill="#333">Object Removed:</text>
+  <text x="50" y="254" font-size="10" fill="#555">s3:ObjectRemoved:Delete</text>
+  <text x="50" y="269" font-size="10" fill="#555">s3:ObjectRemoved:DeleteMarkerCreated</text>
+
+  <line x1="40" y1="282" x2="230" y2="282" stroke="#eee" stroke-width="1"/>
+  <text x="50" y="300" font-size="11" font-weight="bold" fill="#333">Other Events:</text>
+  <text x="50" y="316" font-size="10" fill="#555">s3:ObjectRestore:Post</text>
+  <text x="50" y="331" font-size="10" fill="#555">s3:Replication:*</text>
+  <text x="50" y="346" font-size="10" fill="#555">s3:LifecycleTransition</text>
+
+  <!-- Filter box -->
+  <rect x="30" y="388" width="210" height="50" rx="6" fill="#FFF8EE" stroke="#FF9900" stroke-width="1"/>
+  <text x="135" y="408" text-anchor="middle" font-size="10" font-weight="bold" fill="#FF9900">Event Filters</text>
+  <text x="135" y="424" text-anchor="middle" font-size="10" fill="#555">Prefix: images/  |  Suffix: .jpg</text>
+  <text x="135" y="437" text-anchor="middle" font-size="10" fill="#555">Filter by key name pattern</text>
+
+  <!-- Fan out arrows -->
+  <line x1="240" y1="230" x2="340" y2="140" stroke="#4A90E2" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="240" y1="230" x2="340" y2="260" stroke="#27AE60" stroke-width="2" marker-end="url(#arr-g)"/>
+  <line x1="240" y1="230" x2="340" y2="380" stroke="#8E44AD" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="240" y1="230" x2="340" y2="160" stroke="#E74C3C" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- SNS -->
+  <rect x="340" y="90" width="200" height="120" rx="10" fill="white" stroke="#E74C3C" stroke-width="2" filter="url(#sh)"/>
+  <rect x="340" y="90" width="200" height="32" rx="10" fill="#E74C3C"/>
+  <rect x="340" y="110" width="200" height="12" fill="#E74C3C"/>
+  <text x="440" y="112" text-anchor="middle" font-size="13" font-weight="bold" fill="white">Amazon SNS</text>
+  <text x="440" y="140" text-anchor="middle" font-size="11" fill="#333">Simple Notification Service</text>
+  <text x="440" y="157" text-anchor="middle" font-size="10" fill="#555">Fan-out to many subscribers</text>
+  <text x="440" y="172" text-anchor="middle" font-size="10" fill="#555">Email, SMS, HTTP, SQS,</text>
+  <text x="440" y="187" text-anchor="middle" font-size="10" fill="#555">Lambda, mobile push</text>
+
+  <!-- SQS -->
+  <rect x="340" y="220" width="200" height="110" rx="10" fill="white" stroke="#27AE60" stroke-width="2" filter="url(#sh)"/>
+  <rect x="340" y="220" width="200" height="32" rx="10" fill="#27AE60"/>
+  <rect x="340" y="240" width="200" height="12" fill="#27AE60"/>
+  <text x="440" y="242" text-anchor="middle" font-size="13" font-weight="bold" fill="white">Amazon SQS</text>
+  <text x="440" y="270" text-anchor="middle" font-size="11" fill="#333">Simple Queue Service</text>
+  <text x="440" y="287" text-anchor="middle" font-size="10" fill="#555">Decouple processing</text>
+  <text x="440" y="302" text-anchor="middle" font-size="10" fill="#555">Retry, dead-letter queue</text>
+  <text x="440" y="317" text-anchor="middle" font-size="10" fill="#555">At-least-once delivery</text>
+
+  <!-- Lambda -->
+  <rect x="340" y="345" width="200" height="110" rx="10" fill="white" stroke="#8E44AD" stroke-width="2" filter="url(#sh)"/>
+  <rect x="340" y="345" width="200" height="32" rx="10" fill="#8E44AD"/>
+  <rect x="340" y="365" width="200" height="12" fill="#8E44AD"/>
+  <text x="440" y="367" text-anchor="middle" font-size="13" font-weight="bold" fill="white">AWS Lambda</text>
+  <text x="440" y="395" text-anchor="middle" font-size="11" fill="#333">Serverless Function</text>
+  <text x="440" y="412" text-anchor="middle" font-size="10" fill="#555">Synchronous invocation</text>
+  <text x="440" y="427" text-anchor="middle" font-size="10" fill="#555">Process image, validate,</text>
+  <text x="440" y="442" text-anchor="middle" font-size="10" fill="#555">index, transform data</text>
+
+  <!-- EventBridge -->
+  <line x1="240" y1="230" x2="340" y2="460" stroke="#FF9900" stroke-width="2" marker-end="url(#arr-o)"/>
+
+  <!-- Example use cases panel -->
+  <rect x="560" y="90" width="280" height="370" rx="10" fill="white" stroke="#4A90E2" stroke-width="1.5" filter="url(#sh)"/>
+  <rect x="560" y="90" width="280" height="32" rx="10" fill="#4A90E2"/>
+  <rect x="560" y="110" width="280" height="12" fill="#4A90E2"/>
+  <text x="700" y="112" text-anchor="middle" font-size="13" font-weight="bold" fill="white">Common Patterns</text>
+
+  <text x="575" y="140" font-size="11" font-weight="bold" fill="#333">Image Processing Pipeline:</text>
+  <text x="575" y="156" font-size="10" fill="#555">Upload JPG → S3 event → Lambda →</text>
+  <text x="575" y="170" font-size="10" fill="#555">resize thumbnail → save to /thumbs/</text>
+
+  <line x1="565" y1="182" x2="830" y2="182" stroke="#eee" stroke-width="1"/>
+  <text x="575" y="200" font-size="11" font-weight="bold" fill="#333">Log Aggregation:</text>
+  <text x="575" y="216" font-size="10" fill="#555">New log file → SQS → Worker →</text>
+  <text x="575" y="230" font-size="10" fill="#555">parse and index in Elasticsearch</text>
+
+  <line x1="565" y1="242" x2="830" y2="242" stroke="#eee" stroke-width="1"/>
+  <text x="575" y="260" font-size="11" font-weight="bold" fill="#333">Data Catalog Update:</text>
+  <text x="575" y="276" font-size="10" fill="#555">New CSV uploaded → Lambda →</text>
+  <text x="575" y="290" font-size="10" fill="#555">start Glue crawler → update catalog</text>
+
+  <line x1="565" y1="302" x2="830" y2="302" stroke="#eee" stroke-width="1"/>
+  <text x="575" y="320" font-size="11" font-weight="bold" fill="#333">Fan-out Notifications:</text>
+  <text x="575" y="336" font-size="10" fill="#555">Report generated → SNS topic →</text>
+  <text x="575" y="350" font-size="10" fill="#555">Email + Slack + SQS + Lambda</text>
+
+  <line x1="565" y1="362" x2="830" y2="362" stroke="#eee" stroke-width="1"/>
+  <text x="575" y="380" font-size="11" font-weight="bold" fill="#333">EventBridge (Advanced):</text>
+  <text x="575" y="396" font-size="10" fill="#555">Content-based routing with filters</text>
+  <text x="575" y="410" font-size="10" fill="#555">Archive and replay events</text>
+  <text x="575" y="424" font-size="10" fill="#555">Cross-account event delivery</text>
+  <text x="575" y="438" font-size="10" fill="#555">Schema registry integration</text>
+
+  <!-- EventBridge note at bottom -->
+  <rect x="30" y="450" width="510" height="35" rx="6" fill="white" stroke="#FF9900" stroke-width="1.5"/>
+  <text x="40" y="468" font-size="10" font-weight="bold" fill="#FF9900">EventBridge:</text>
+  <text x="120" y="468" font-size="10" fill="#555">Enable S3 EventBridge integration → all events → use rules with content filters &amp; targets</text>
+  <text x="40" y="481" font-size="10" fill="#888">Note: S3 notifications deliver at least once; design consumers to be idempotent</text>
+</svg>

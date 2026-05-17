@@ -1,0 +1,131 @@
+<svg width="860" height="500" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0,10 3.5,0 7" fill="#4A90E2"/>
+    </marker>
+    <marker id="arr-red" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0,10 3.5,0 7" fill="#E74C3C"/>
+    </marker>
+  </defs>
+
+  <rect width="860" height="500" fill="#F4F6F8" rx="12"/>
+  <rect x="0" y="0" width="860" height="54" fill="#232F3E" rx="12"/>
+  <rect x="0" y="42" width="860" height="12" fill="#232F3E"/>
+  <text x="430" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="white">S3 Versioning — Object Version Lifecycle</text>
+
+  <!-- Time axis -->
+  <line x1="60" y1="430" x2="830" y2="430" stroke="#aaa" stroke-width="2"/>
+  <text x="60" y="450" font-size="11" fill="#888">Time →</text>
+  <polygon points="830,426 840,430 830,434" fill="#aaa"/>
+
+  <!-- Time markers -->
+  <line x1="130" y1="425" x2="130" y2="435" stroke="#aaa" stroke-width="1.5"/>
+  <text x="130" y="448" text-anchor="middle" font-size="10" fill="#888">t=1</text>
+
+  <line x1="290" y1="425" x2="290" y2="435" stroke="#aaa" stroke-width="1.5"/>
+  <text x="290" y="448" text-anchor="middle" font-size="10" fill="#888">t=2</text>
+
+  <line x1="450" y1="425" x2="450" y2="435" stroke="#aaa" stroke-width="1.5"/>
+  <text x="450" y="448" text-anchor="middle" font-size="10" fill="#888">t=3</text>
+
+  <line x1="610" y1="425" x2="610" y2="435" stroke="#aaa" stroke-width="1.5"/>
+  <text x="610" y="448" text-anchor="middle" font-size="10" fill="#888">t=4</text>
+
+  <line x1="770" y1="425" x2="770" y2="435" stroke="#aaa" stroke-width="1.5"/>
+  <text x="770" y="448" text-anchor="middle" font-size="10" fill="#888">t=5</text>
+
+  <!-- Step 1: Initial upload -->
+  <rect x="75" y="80" width="140" height="70" rx="8" fill="#4A90E2" opacity="0.9"/>
+  <text x="145" y="108" text-anchor="middle" font-size="12" font-weight="bold" fill="white">PUT report.pdf</text>
+  <text x="145" y="126" text-anchor="middle" font-size="10" fill="white">Version: abc123</text>
+  <text x="145" y="142" text-anchor="middle" font-size="10" fill="#BDE0FF">(Current)</text>
+  <line x1="145" y1="150" x2="145" y2="430" stroke="#4A90E2" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+  <rect x="75" y="165" width="140" height="50" rx="6" fill="white" stroke="#4A90E2" stroke-width="1.5"/>
+  <text x="145" y="185" text-anchor="middle" font-size="11" fill="#333">Key: report.pdf</text>
+  <text x="145" y="200" text-anchor="middle" font-size="10" fill="#888">VersionId: abc123</text>
+  <text x="145" y="213" text-anchor="middle" font-size="10" fill="#27AE60">✓ CURRENT</text>
+
+  <!-- Step 2: Second PUT (update) -->
+  <rect x="235" y="80" width="140" height="70" rx="8" fill="#27AE60" opacity="0.9"/>
+  <text x="305" y="108" text-anchor="middle" font-size="12" font-weight="bold" fill="white">PUT report.pdf</text>
+  <text x="305" y="126" text-anchor="middle" font-size="10" fill="white">Version: def456</text>
+  <text x="305" y="142" text-anchor="middle" font-size="10" fill="#C8E6C9">(New Version)</text>
+  <line x1="305" y1="150" x2="305" y2="430" stroke="#27AE60" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+  <rect x="235" y="165" width="140" height="50" rx="6" fill="white" stroke="#27AE60" stroke-width="1.5"/>
+  <text x="305" y="185" text-anchor="middle" font-size="11" fill="#333">Key: report.pdf</text>
+  <text x="305" y="200" text-anchor="middle" font-size="10" fill="#888">VersionId: def456</text>
+  <text x="305" y="213" text-anchor="middle" font-size="10" fill="#27AE60">✓ CURRENT</text>
+
+  <rect x="235" y="228" width="140" height="44" rx="6" fill="white" stroke="#aaa" stroke-width="1.5" opacity="0.8"/>
+  <text x="305" y="246" text-anchor="middle" font-size="10" fill="#888">VersionId: abc123</text>
+  <text x="305" y="260" text-anchor="middle" font-size="10" fill="#888">→ Previous version</text>
+  <text x="305" y="272" text-anchor="middle" font-size="10" fill="#666">Still retrievable!</text>
+
+  <!-- Arrow between versions -->
+  <line x1="215" y1="195" x2="235" y2="195" stroke="#27AE60" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- Step 3: DELETE (creates delete marker) -->
+  <rect x="395" y="80" width="140" height="70" rx="8" fill="#E74C3C" opacity="0.9"/>
+  <text x="465" y="108" text-anchor="middle" font-size="12" font-weight="bold" fill="white">DELETE report.pdf</text>
+  <text x="465" y="126" text-anchor="middle" font-size="10" fill="white">(No VersionId)</text>
+  <text x="465" y="142" text-anchor="middle" font-size="10" fill="#FFCDD2">Soft delete!</text>
+  <line x1="465" y1="150" x2="465" y2="430" stroke="#E74C3C" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+  <!-- Delete marker -->
+  <rect x="395" y="165" width="140" height="50" rx="6" fill="#FDEDEC" stroke="#E74C3C" stroke-width="2"/>
+  <text x="465" y="185" text-anchor="middle" font-size="11" fill="#E74C3C" font-weight="bold">🗑 Delete Marker</text>
+  <text x="465" y="200" text-anchor="middle" font-size="10" fill="#888">VersionId: ghi789</text>
+  <text x="465" y="213" text-anchor="middle" font-size="10" fill="#E74C3C">GET → 404 NotFound</text>
+
+  <rect x="395" y="228" width="140" height="28" rx="4" fill="white" stroke="#aaa" stroke-width="1" opacity="0.7"/>
+  <text x="465" y="246" text-anchor="middle" font-size="10" fill="#888">def456 preserved</text>
+
+  <rect x="395" y="260" width="140" height="28" rx="4" fill="white" stroke="#aaa" stroke-width="1" opacity="0.5"/>
+  <text x="465" y="278" text-anchor="middle" font-size="10" fill="#888">abc123 preserved</text>
+
+  <!-- Step 4: Restore by deleting marker -->
+  <rect x="555" y="80" width="140" height="70" rx="8" fill="#FF9900" opacity="0.9"/>
+  <text x="625" y="100" text-anchor="middle" font-size="11" font-weight="bold" fill="white">DELETE report.pdf</text>
+  <text x="625" y="116" text-anchor="middle" font-size="10" fill="white">?versionId=ghi789</text>
+  <text x="625" y="132" text-anchor="middle" font-size="10" fill="#FFF3CD">(Delete the marker)</text>
+  <text x="625" y="148" text-anchor="middle" font-size="10" fill="white">= RESTORE!</text>
+  <line x1="625" y1="150" x2="625" y2="430" stroke="#FF9900" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+  <rect x="555" y="165" width="140" height="50" rx="6" fill="white" stroke="#27AE60" stroke-width="2"/>
+  <text x="625" y="185" text-anchor="middle" font-size="11" fill="#333">Key: report.pdf</text>
+  <text x="625" y="200" text-anchor="middle" font-size="10" fill="#888">VersionId: def456</text>
+  <text x="625" y="213" text-anchor="middle" font-size="10" fill="#27AE60">✓ RESTORED!</text>
+
+  <!-- Step 5: Permanent delete -->
+  <rect x="715" y="80" width="120" height="70" rx="8" fill="#B71C1C" opacity="0.9"/>
+  <text x="775" y="104" text-anchor="middle" font-size="11" font-weight="bold" fill="white">DELETE</text>
+  <text x="775" y="120" text-anchor="middle" font-size="10" fill="white">?versionId=abc123</text>
+  <text x="775" y="136" text-anchor="middle" font-size="10" fill="#FFCDD2">Permanent!</text>
+  <text x="775" y="150" text-anchor="middle" font-size="10" fill="white">Cannot undo</text>
+
+  <rect x="715" y="165" width="120" height="50" rx="6" fill="#FDEDEC" stroke="#B71C1C" stroke-width="2"/>
+  <text x="775" y="185" text-anchor="middle" font-size="11" fill="#B71C1C" font-weight="bold">✗ abc123 gone</text>
+  <text x="775" y="200" text-anchor="middle" font-size="10" fill="#888">Permanently deleted</text>
+  <text x="775" y="213" text-anchor="middle" font-size="10" fill="#888">No recovery</text>
+
+  <!-- Key notes at bottom -->
+  <rect x="30" y="300" width="800" height="110" rx="8" fill="white" stroke="#ddd" stroke-width="1.5"/>
+  <text x="430" y="322" text-anchor="middle" font-size="13" font-weight="bold" fill="#333">Key Concepts</text>
+
+  <circle cx="60" cy="345" r="5" fill="#4A90E2"/>
+  <text x="75" y="349" font-size="11" fill="#333">Versioning must be enabled on the bucket (Suspended ≠ Disabled — existing versions stay)</text>
+
+  <circle cx="60" cy="368" r="5" fill="#27AE60"/>
+  <text x="75" y="372" font-size="11" fill="#333">GET without VersionId always returns the current version (or 404 if delete marker on top)</text>
+
+  <circle cx="60" cy="391" r="5" fill="#FF9900"/>
+  <text x="75" y="395" font-size="11" fill="#333">MFA Delete: require MFA token to delete versions or change versioning state (extra protection)</text>
+
+  <circle cx="450" cy="345" r="5" fill="#8E44AD"/>
+  <text x="465" y="349" font-size="11" fill="#333">Use Lifecycle rules to expire non-current versions and control storage costs</text>
+
+  <circle cx="450" cy="368" r="5" fill="#E74C3C"/>
+  <text x="465" y="372" font-size="11" fill="#333">Replication copies all versions to destination bucket (configure on source bucket)</text>
+</svg>

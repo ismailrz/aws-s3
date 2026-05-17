@@ -1,0 +1,108 @@
+<svg width="860" height="580" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif">
+  <!-- Background -->
+  <rect width="860" height="580" fill="#F4F6F8" rx="12"/>
+
+  <!-- Title bar -->
+  <rect x="0" y="0" width="860" height="54" fill="#232F3E" rx="12"/>
+  <rect x="0" y="42" width="860" height="12" fill="#232F3E"/>
+  <text x="430" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="white">S3 Storage Classes — Tiers &amp; Trade-offs</text>
+
+  <!-- Axis labels -->
+  <text x="30" y="110" font-size="12" fill="#E74C3C" font-weight="bold">Cost ↑</text>
+  <text x="30" y="540" font-size="12" fill="#27AE60" font-weight="bold">Cost ↓</text>
+  <line x1="60" y1="74" x2="60" y2="550" stroke="#ccc" stroke-width="1.5"/>
+
+  <text x="200" y="565" font-size="11" fill="#4A90E2">← Frequent Access</text>
+  <text x="590" y="565" font-size="11" fill="#E67E22">Infrequent / Archive →</text>
+  <line x1="80" y1="555" x2="820" y2="555" stroke="#ccc" stroke-width="1.5"/>
+
+  <!-- Column headers -->
+  <text x="195" y="72" text-anchor="middle" font-size="10" fill="#aaa">Storage Cost</text>
+  <text x="355" y="72" text-anchor="middle" font-size="10" fill="#aaa">Retrieval Time</text>
+  <text x="510" y="72" text-anchor="middle" font-size="10" fill="#aaa">Min Duration</text>
+  <text x="650" y="72" text-anchor="middle" font-size="10" fill="#aaa">Durability / AZs</text>
+  <text x="790" y="72" text-anchor="middle" font-size="10" fill="#aaa">Use Case</text>
+
+  <!-- Row 1: S3 Standard -->
+  <rect x="70" y="82" width="775" height="56" rx="6" fill="#1565C0" opacity="0.9"/>
+  <text x="82" y="107" font-size="13" font-weight="bold" fill="white">S3 Standard</text>
+  <text x="82" y="124" font-size="10" fill="#BDE0FF">General purpose</text>
+  <text x="195" y="115" text-anchor="middle" font-size="12" fill="white">$0.023/GB</text>
+  <text x="355" y="115" text-anchor="middle" font-size="12" fill="white">Milliseconds</text>
+  <text x="510" y="115" text-anchor="middle" font-size="12" fill="white">None</text>
+  <text x="650" y="115" text-anchor="middle" font-size="12" fill="white">11 9s / ≥3 AZs</text>
+  <text x="790" y="115" text-anchor="middle" font-size="11" fill="white">Active workloads</text>
+
+  <!-- Row 2: Intelligent-Tiering -->
+  <rect x="70" y="145" width="775" height="56" rx="6" fill="#0277BD" opacity="0.9"/>
+  <text x="82" y="170" font-size="13" font-weight="bold" fill="white">S3 Intelligent-Tiering</text>
+  <text x="82" y="187" font-size="10" fill="#BDE0FF">Auto cost optimization</text>
+  <text x="195" y="178" text-anchor="middle" font-size="12" fill="white">$0.023 / $0.0125</text>
+  <text x="355" y="178" text-anchor="middle" font-size="12" fill="white">Milliseconds</text>
+  <text x="510" y="178" text-anchor="middle" font-size="12" fill="white">None</text>
+  <text x="650" y="178" text-anchor="middle" font-size="12" fill="white">11 9s / ≥3 AZs</text>
+  <text x="790" y="175" text-anchor="middle" font-size="11" fill="white">Unknown / changing</text>
+  <text x="790" y="190" text-anchor="middle" font-size="11" fill="white">access patterns</text>
+
+  <!-- Row 3: Standard-IA -->
+  <rect x="70" y="208" width="775" height="56" rx="6" fill="#00838F" opacity="0.9"/>
+  <text x="82" y="233" font-size="13" font-weight="bold" fill="white">S3 Standard-IA</text>
+  <text x="82" y="250" font-size="10" fill="#B2EBF2">Infrequent Access</text>
+  <text x="195" y="241" text-anchor="middle" font-size="12" fill="white">$0.0125/GB</text>
+  <text x="355" y="241" text-anchor="middle" font-size="12" fill="white">Milliseconds</text>
+  <text x="510" y="241" text-anchor="middle" font-size="12" fill="white">30 days</text>
+  <text x="650" y="241" text-anchor="middle" font-size="12" fill="white">11 9s / ≥3 AZs</text>
+  <text x="790" y="238" text-anchor="middle" font-size="11" fill="white">Backups, DR files</text>
+  <text x="790" y="253" text-anchor="middle" font-size="11" fill="white">accessed monthly</text>
+
+  <!-- Row 4: One Zone-IA -->
+  <rect x="70" y="271" width="775" height="56" rx="6" fill="#2E7D32" opacity="0.9"/>
+  <text x="82" y="296" font-size="13" font-weight="bold" fill="white">S3 One Zone-IA</text>
+  <text x="82" y="313" font-size="10" fill="#C8E6C9">Single AZ, lower cost</text>
+  <text x="195" y="304" text-anchor="middle" font-size="12" fill="white">$0.01/GB</text>
+  <text x="355" y="304" text-anchor="middle" font-size="12" fill="white">Milliseconds</text>
+  <text x="510" y="304" text-anchor="middle" font-size="12" fill="white">30 days</text>
+  <text x="650" y="304" text-anchor="middle" font-size="12" fill="white">11 9s / 1 AZ</text>
+  <text x="790" y="301" text-anchor="middle" font-size="11" fill="white">Re-creatable data,</text>
+  <text x="790" y="316" text-anchor="middle" font-size="11" fill="white">secondary backups</text>
+
+  <!-- Row 5: Glacier Instant -->
+  <rect x="70" y="334" width="775" height="56" rx="6" fill="#F57F17" opacity="0.9"/>
+  <text x="82" y="359" font-size="13" font-weight="bold" fill="white">S3 Glacier Instant Retrieval</text>
+  <text x="82" y="376" font-size="10" fill="#FFF9C4">Archive, instant access</text>
+  <text x="195" y="367" text-anchor="middle" font-size="12" fill="white">$0.004/GB</text>
+  <text x="355" y="367" text-anchor="middle" font-size="12" fill="white">Milliseconds</text>
+  <text x="510" y="367" text-anchor="middle" font-size="12" fill="white">90 days</text>
+  <text x="650" y="367" text-anchor="middle" font-size="12" fill="white">11 9s / ≥3 AZs</text>
+  <text x="790" y="364" text-anchor="middle" font-size="11" fill="white">Medical images,</text>
+  <text x="790" y="379" text-anchor="middle" font-size="11" fill="white">news media</text>
+
+  <!-- Row 6: Glacier Flexible -->
+  <rect x="70" y="397" width="775" height="56" rx="6" fill="#E65100" opacity="0.9"/>
+  <text x="82" y="422" font-size="13" font-weight="bold" fill="white">S3 Glacier Flexible Retrieval</text>
+  <text x="82" y="439" font-size="10" fill="#FFE0B2">Minutes to hours</text>
+  <text x="195" y="430" text-anchor="middle" font-size="12" fill="white">$0.0036/GB</text>
+  <text x="355" y="430" text-anchor="middle" font-size="12" fill="white">1 min – 12 hrs</text>
+  <text x="510" y="430" text-anchor="middle" font-size="12" fill="white">90 days</text>
+  <text x="650" y="430" text-anchor="middle" font-size="12" fill="white">11 9s / ≥3 AZs</text>
+  <text x="790" y="427" text-anchor="middle" font-size="11" fill="white">Compliance, yearly</text>
+  <text x="790" y="442" text-anchor="middle" font-size="11" fill="white">backups</text>
+
+  <!-- Row 7: Glacier Deep Archive -->
+  <rect x="70" y="460" width="775" height="56" rx="6" fill="#B71C1C" opacity="0.9"/>
+  <text x="82" y="485" font-size="13" font-weight="bold" fill="white">S3 Glacier Deep Archive</text>
+  <text x="82" y="502" font-size="10" fill="#FFCDD2">Lowest cost, 12hr retrieval</text>
+  <text x="195" y="493" text-anchor="middle" font-size="12" fill="white">$0.00099/GB</text>
+  <text x="355" y="493" text-anchor="middle" font-size="12" fill="white">12 – 48 hrs</text>
+  <text x="510" y="493" text-anchor="middle" font-size="12" fill="white">180 days</text>
+  <text x="650" y="493" text-anchor="middle" font-size="12" fill="white">11 9s / ≥3 AZs</text>
+  <text x="790" y="490" text-anchor="middle" font-size="11" fill="white">Long-term financial,</text>
+  <text x="790" y="505" text-anchor="middle" font-size="11" fill="white">healthcare records</text>
+
+  <!-- Vertical dividers -->
+  <line x1="155" y1="82" x2="155" y2="516" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+  <line x1="270" y1="82" x2="270" y2="516" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+  <line x1="430" y1="82" x2="430" y2="516" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+  <line x1="585" y1="82" x2="585" y2="516" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+  <line x1="720" y1="82" x2="720" y2="516" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+</svg>
