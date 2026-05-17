@@ -1,6 +1,22 @@
-# AWS S3 Deep Dive
+# AWS S3 Deep Dive — The Complete Guide to Amazon Simple Storage Service
 
-> A complete, opinionated guide to Amazon Simple Storage Service — from first bucket to production-grade architecture.
+> Everything you need to master AWS S3: storage classes, bucket policies, IAM security, versioning, cross-region replication, lifecycle rules, presigned URLs, static website hosting, event notifications, multipart upload, CloudWatch monitoring, cost optimization, AWS CLI cheatsheet, and Python boto3 SDK examples — all with step-by-step instructions and diagrams.
+
+![AWS S3 Architecture Overview showing buckets, objects, regions and availability zones](images/s3-overview.svg)
+
+---
+
+## Why This Guide
+
+Most AWS S3 tutorials stop at `aws s3 cp`. This guide goes deeper:
+
+- **Beginner-friendly start** — install CLI, create your first bucket in minutes
+- **Production-grade security** — IAM least-privilege, bucket policies, encryption, VPC endpoints, MFA Delete
+- **Cost control** — lifecycle policies, Intelligent-Tiering, S3 Inventory, Storage Lens
+- **Real code** — every concept paired with working CLI commands and Python (boto3) examples
+- **Visual diagrams** — 11 SVG diagrams explaining architecture, security layers, versioning, replication, and more
+
+**Who this is for:** backend developers, DevOps/SRE engineers, cloud architects, and anyone preparing for the AWS Solutions Architect, Developer, or SysOps certifications.
 
 ---
 
@@ -398,7 +414,7 @@ aws s3api delete-object-tagging --bucket my-bucket --key data/file.txt
 
 ## 6. Storage Classes
 
-![S3 Storage Classes](images/s3-storage-classes.svg)
+![AWS S3 storage classes comparison table: Standard, Intelligent-Tiering, Standard-IA, One Zone-IA, Glacier Instant, Glacier Flexible, Deep Archive — with cost, retrieval time, and minimum duration](images/s3-storage-classes.svg)
 
 ### Choosing the Right Class
 
@@ -444,7 +460,7 @@ Available values:
 
 ## 7. Security & Access Control
 
-![S3 Security Model](images/s3-security.svg)
+![AWS S3 security model diagram: IAM identity → IAM policy → bucket policy → encryption layers including SSE-S3, SSE-KMS, SSE-C and in-transit TLS](images/s3-security.svg)
 
 ### IAM Policy Example — Least Privilege
 
@@ -553,7 +569,7 @@ aws s3api put-bucket-versioning \
 
 ## 8. Versioning
 
-![S3 Versioning](images/s3-versioning.svg)
+![S3 object versioning lifecycle: PUT creates new version, soft DELETE adds delete marker, restoring by deleting the marker, permanent delete by version ID](images/s3-versioning.svg)
 
 ### Enable Versioning
 
@@ -624,7 +640,7 @@ aws s3api list-object-versions \
 
 ## 9. Replication
 
-![S3 Replication](images/s3-replication.svg)
+![S3 replication diagram showing Cross-Region Replication (CRR) and Same-Region Replication (SRR) with IAM role, Replication Time Control (RTC), and delete marker replication options](images/s3-replication.svg)
 
 ### Prerequisites
 
@@ -720,7 +736,7 @@ aws s3control create-job \
 
 ## 10. Lifecycle Policies
 
-![S3 Lifecycle Policies](images/s3-lifecycle.svg)
+![S3 lifecycle policy diagram: automatic transitions from Standard → Standard-IA → Glacier Instant → Glacier Flexible → Deep Archive → Expiration with minimum days and cost per GB](images/s3-lifecycle.svg)
 
 ### Apply a lifecycle rule
 
@@ -807,7 +823,7 @@ aws s3api put-bucket-lifecycle-configuration \
 
 ## 11. Pre-signed URLs
 
-![S3 Pre-signed URLs](images/s3-presigned-url.svg)
+![S3 presigned URL flow: app server signs URL with AWS credentials, client uses URL directly to GET or PUT objects from S3 without needing AWS credentials](images/s3-presigned-url.svg)
 
 Pre-signed URLs let you share time-limited access to a private object **without exposing your AWS credentials**.
 
@@ -877,7 +893,7 @@ response = s3.generate_presigned_post(
 
 ## 12. Static Website Hosting
 
-![S3 Static Website Hosting](images/s3-website-hosting.svg)
+![S3 static website hosting architecture: Route53 → CloudFront CDN → private S3 bucket with Origin Access Control (OAC), index.html and error.html setup](images/s3-website-hosting.svg)
 
 ### Step-by-step setup
 
@@ -984,7 +1000,7 @@ Or in CloudFront: add a **Custom Error Response** for 403/404 → `/index.html` 
 
 ## 13. Event Notifications
 
-![S3 Event Notifications](images/s3-event-notifications.svg)
+![S3 event notifications architecture: S3 triggers fan out to Amazon SQS, SNS, Lambda, and EventBridge on ObjectCreated, ObjectRemoved, and ObjectRestore events](images/s3-event-notifications.svg)
 
 S3 can invoke destinations when objects are created, deleted, or restored.
 
@@ -1116,7 +1132,7 @@ def lambda_handler(event, context):
 
 ## 14. Multipart Upload & Performance
 
-![S3 Multipart Upload](images/s3-multipart-upload.svg)
+![S3 multipart upload diagram comparing single PUT (fails on large files) vs multipart upload with parallel parts, resumable upload, and up to 5TB object support](images/s3-multipart-upload.svg)
 
 ### When to use multipart upload
 
@@ -1268,7 +1284,7 @@ S3 auto-scales request rate per prefix. Current limits:
 
 ## 15. Monitoring & Logging
 
-![S3 Monitoring](images/s3-monitoring.svg)
+![S3 monitoring overview: CloudWatch request metrics and alarms, S3 server access logs with Athena queries, and CloudTrail management and data event logging](images/s3-monitoring.svg)
 
 ### Enable S3 Request Metrics (CloudWatch)
 
@@ -1753,7 +1769,17 @@ for event in response['Payload']:
 | S3 FAQs | [aws.amazon.com/s3/faqs](https://aws.amazon.com/s3/faqs) |
 | boto3 S3 Docs | [boto3.amazonaws.com/v1/documentation/api/latest/reference/services/s3](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/s3.html) |
 | S3 Best Practices | [docs.aws.amazon.com/AmazonS3/latest/userguide/best-practices.html](https://docs.aws.amazon.com/AmazonS3/latest/userguide/best-practices.html) |
+| S3 Storage Classes | [aws.amazon.com/s3/storage-classes](https://aws.amazon.com/s3/storage-classes) |
+| AWS CLI S3 Reference | [awscli.amazonaws.com/v2/documentation/api/latest/reference/s3](https://awscli.amazonaws.com/v2/documentation/api/latest/reference/s3/index.html) |
 
 ---
 
-*Diagrams generated as SVGs in the `images/` directory.*
+## Topics
+
+`aws` `amazon-s3` `s3` `object-storage` `cloud-storage` `aws-cli` `boto3` `python`
+`aws-tutorial` `aws-guide` `devops` `cloud-computing` `iam` `aws-security`
+`aws-certification` `solutions-architect` `serverless` `infrastructure`
+
+---
+
+*Diagrams generated as SVGs in the `images/` directory. All CLI examples use AWS CLI v2. Python examples use boto3.*
