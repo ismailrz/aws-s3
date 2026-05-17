@@ -56,10 +56,11 @@ A **bucket** is a container for objects. It has a **globally unique name** acros
 ```
 Naming rules:
 - 3–63 characters
-- Lowercase letters, numbers, hyphens
+- Lowercase letters, numbers, hyphens, and dots (periods)
 - Must start/end with letter or number
-- No dots if using SSL (certificate CN mismatch)
-- Cannot be formatted as an IP address
+- Avoid dots in bucket names used with SSL virtual-hosted style — the wildcard cert
+  (*.s3.amazonaws.com) does not match multi-label names like my.bucket.s3.amazonaws.com
+- Cannot be formatted as an IP address (e.g. 192.168.1.1)
 ```
 
 Buckets live in a specific **region**. Data never leaves that region unless you configure replication.
@@ -740,7 +741,7 @@ aws s3api put-bucket-lifecycle-configuration \
         "Expiration": { "Days": 730 },
         "NoncurrentVersionTransitions": [
           { "NoncurrentDays": 30, "StorageClass": "STANDARD_IA" },
-          { "NoncurrentDays": 90, "StorageClass": "GLACIER" }
+          { "NoncurrentDays": 90, "StorageClass": "GLACIER_IR" }
         ],
         "NoncurrentVersionExpiration": { "NoncurrentDays": 180 },
         "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 7 }
@@ -768,13 +769,13 @@ aws s3api put-bucket-lifecycle-configuration \
   "Expiration": { "Days": 1 }
 }
 
-# Pattern 3: Move everything older than 90 days to Glacier
+# Pattern 3: Move everything older than 90 days to Glacier Instant Retrieval
 {
   "ID": "cold-storage",
   "Status": "Enabled",
   "Filter": {},
   "Transitions": [
-    { "Days": 90, "StorageClass": "GLACIER" }
+    { "Days": 90, "StorageClass": "GLACIER_IR" }
   ]
 }
 
@@ -789,14 +790,18 @@ aws s3api put-bucket-lifecycle-configuration \
 
 ### Minimum transition durations to remember
 
-| From → To | Minimum days |
-|---|---|
-| Standard → Standard-IA | 30 |
-| Standard → One Zone-IA | 30 |
-| Standard → Glacier IR | 90 |
-| Standard → Glacier Flexible | 90 |
-| Standard → Deep Archive | 180 |
-| Any → Deep Archive | 180 |
+> **Two different concepts here — read carefully:**
+> - For **Standard-IA / One Zone-IA**: the lifecycle rule itself rejects `Days < 30` (hard API error).
+> - For **Glacier tiers**: the lifecycle rule accepts any `Days` value, but S3 bills you for the minimum storage duration regardless of when you transition. Plan your rules to meet these billing minimums to avoid wasted spend.
+
+| From → To | Lifecycle rule min | Billing min at destination |
+|---|---|---|
+| Standard → Standard-IA | **30 days** (enforced) | 30 days |
+| Standard → One Zone-IA | **30 days** (enforced) | 30 days |
+| Standard → Glacier IR | No rule minimum | 90 days |
+| Standard → Glacier Flexible | No rule minimum | 90 days |
+| Standard → Deep Archive | No rule minimum | 180 days |
+| Standard-IA → Glacier | **30 days since last transition** | 90 days |
 
 ---
 
@@ -926,10 +931,14 @@ aws s3api get-bucket-website --bucket my-website-bucket
 
 ### Add CloudFront (HTTPS + custom domain)
 
+> The snippet below shows the key fields — a real distribution also needs `CallerReference`, `TargetOriginId` in `DefaultCacheBehavior`, `Aliases` (for custom domain), and an ACM certificate. Use the console or IaC (Terraform/CDK) for production setup.
+
 ```bash
 # Create CloudFront distribution with OAC (Origin Access Control)
+# OAC replaces the legacy OAI — set OriginAccessIdentity to empty string when using OAC
 aws cloudfront create-distribution \
   --distribution-config '{
+    "CallerReference": "my-site-001",
     "Origins": {
       "Quantity": 1,
       "Items": [{
@@ -940,9 +949,13 @@ aws cloudfront create-distribution \
       }]
     },
     "DefaultCacheBehavior": {
+      "TargetOriginId": "S3Origin",
       "ViewerProtocolPolicy": "redirect-to-https",
       "Compress": true,
-      "CachePolicyId": "658327ea-f89d-4fab-a63d-7e88639e58f6"
+      "CachePolicyId": "658327ea-f89d-4fab-a63d-7e88639e58f6",
+      "AllowedMethods": { "Quantity": 2, "Items": ["GET","HEAD"] },
+      "ForwardedValues": { "QueryString": false, "Cookies": { "Forward": "none" } },
+      "MinTTL": 0
     },
     "DefaultRootObject": "index.html",
     "Enabled": true,
@@ -1130,27 +1143,31 @@ echo "Upload ID: $UPLOAD_ID"
 # Step 2: Split file into parts (example: 100MB chunks)
 split -b 100m large-file.zip part_
 
-# Step 3: Upload each part (in parallel with &)
-ETag1=$(aws s3api upload-part \
+# Step 3: Upload parts in parallel using background jobs
+# ETags from --output text already include the required surrounding quotes (e.g. "\"abc123\"")
+aws s3api upload-part \
   --bucket my-bucket --key large-file.zip \
   --upload-id $UPLOAD_ID --part-number 1 \
-  --body part_aa --query "ETag" --output text)
+  --body part_aa --output json > /tmp/part1.json &
 
-ETag2=$(aws s3api upload-part \
+aws s3api upload-part \
   --bucket my-bucket --key large-file.zip \
   --upload-id $UPLOAD_ID --part-number 2 \
-  --body part_ab --query "ETag" --output text)
+  --body part_ab --output json > /tmp/part2.json &
 
-# Step 4: Complete
+wait  # wait for all background jobs to finish
+
+ETag1=$(jq -r '.ETag' /tmp/part1.json)
+ETag2=$(jq -r '.ETag' /tmp/part2.json)
+
+# Step 4: Complete — use printf or jq to build JSON safely
+# (ETag values contain embedded quotes; do NOT interpolate into a double-quoted shell string)
 aws s3api complete-multipart-upload \
   --bucket my-bucket --key large-file.zip \
   --upload-id $UPLOAD_ID \
-  --multipart-upload "{
-    \"Parts\": [
-      {\"PartNumber\": 1, \"ETag\": $ETag1},
-      {\"PartNumber\": 2, \"ETag\": $ETag2}
-    ]
-  }"
+  --multipart-upload "$(jq -n \
+    --arg e1 "$ETag1" --arg e2 "$ETag2" \
+    '{"Parts":[{"PartNumber":1,"ETag":$e1},{"PartNumber":2,"ETag":$e2}]}')"
 
 # Abort if something went wrong
 aws s3api abort-multipart-upload \
@@ -1285,19 +1302,34 @@ aws cloudwatch put-metric-alarm \
 
 ### Enable S3 Server Access Logging
 
+> **Note:** The old ACL-based log delivery approach (`put-bucket-acl` with `LogDelivery` group) is deprecated. Since April 2023 new buckets have Object Ownership set to `BucketOwnerEnforced` by default, which disables ACLs entirely. Use the bucket policy approach below instead.
+
 ```bash
-# Create a dedicated logging bucket first
+# Step 1: Create a dedicated logging bucket
 aws s3api create-bucket \
   --bucket my-bucket-access-logs \
   --region us-east-1
 
-# Grant S3 log delivery group access to the log bucket
-aws s3api put-bucket-acl \
+# Step 2: Grant S3 log delivery service principal permission to write logs
+# (modern approach — works with Object Ownership: BucketOwnerEnforced)
+aws s3api put-bucket-policy \
   --bucket my-bucket-access-logs \
-  --grant-write URI=http://acs.amazonaws.com/groups/s3/LogDelivery \
-  --grant-read-acp URI=http://acs.amazonaws.com/groups/s3/LogDelivery
+  --policy '{
+    "Version": "2012-10-17",
+    "Statement": [{
+      "Sid": "S3ServerAccessLogsPolicy",
+      "Effect": "Allow",
+      "Principal": { "Service": "logging.s3.amazonaws.com" },
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::my-bucket-access-logs/logs/my-bucket/*",
+      "Condition": {
+        "ArnLike": { "aws:SourceArn": "arn:aws:s3:::my-bucket" },
+        "StringEquals": { "aws:SourceAccount": "YOUR-ACCOUNT-ID" }
+      }
+    }]
+  }'
 
-# Enable logging on source bucket
+# Step 3: Enable logging on source bucket
 aws s3api put-bucket-logging \
   --bucket my-bucket \
   --bucket-logging-status '{
@@ -1684,14 +1716,16 @@ def get_upload_url(bucket, key, content_type, expires=900):
 
 ```python
 # Run SQL against CSV/JSON/Parquet objects — no download needed!
+# FileHeaderInfo: 'NONE' → reference columns by index (_1, _2, _3...)
+# FileHeaderInfo: 'USE'  → reference columns by header name (e.g. WHERE revenue > '1000')
 response = s3.select_object_content(
     Bucket='my-bucket',
     Key='data/sales.csv',
     ExpressionType='SQL',
-    Expression="SELECT * FROM S3Object WHERE _5 > '1000'",
+    Expression="SELECT * FROM S3Object WHERE _5 > '1000'",  # _5 = 5th column (0-indexed from _1)
     InputSerialization={
         'CSV': {
-            'FileHeaderInfo': 'USE',
+            'FileHeaderInfo': 'NONE',   # no header row; use _N column references
             'RecordDelimiter': '\n',
             'FieldDelimiter': ','
         }
