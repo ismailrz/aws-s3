@@ -1,6 +1,6 @@
 # AWS S3 Deep Dive — The Complete Guide to Amazon Simple Storage Service
 
-> Everything you need to master AWS S3: storage classes, bucket policies, IAM security, versioning, cross-region replication, lifecycle rules, presigned URLs, static website hosting, event notifications, multipart upload, CloudWatch monitoring, cost optimization, AWS CLI cheatsheet, and Python boto3 SDK examples — all with step-by-step instructions and diagrams.
+> **Complete AWS S3 tutorial** — everything you need to master Amazon Simple Storage Service: storage classes, bucket policies, IAM security, versioning, cross-region replication, lifecycle rules, presigned URLs, static website hosting, event notifications, multipart upload, CloudWatch monitoring, cost optimization, AWS CLI cheatsheet, and Python boto3 SDK examples — all with step-by-step instructions and diagrams. *(Updated June 2026)*
 
 ![AWS S3 Architecture Overview showing buckets, objects, regions and availability zones](images/s3-overview.svg)
 
@@ -40,12 +40,14 @@ Most AWS S3 tutorials stop at `aws s3 cp`. This guide goes deeper:
 16. [Cost Optimization](#16-cost-optimization)
 17. [CLI Quick Reference](#17-cli-quick-reference)
 18. [SDK Examples (Python/boto3)](#18-sdk-examples-pythonboto3)
+19. [Common Errors & Troubleshooting](#19-common-errors--troubleshooting)
+20. [FAQ](#20-faq)
 
 ---
 
 ## 1. What is S3?
 
-Amazon S3 (Simple Storage Service) is an **object storage service** — not a file system, not a block device. You store and retrieve any amount of data, at any time, from anywhere. It is the backbone of AWS data storage.
+**Amazon S3 (Simple Storage Service)** is AWS's scalable object storage service. You store files — called *objects* — inside containers called *buckets*, and access them over HTTPS using a REST API. S3 is not a file system or a block device: it is a flat key-value store built for unlimited scale. Data is automatically replicated across at least three Availability Zones, delivering **99.999999999% (11 nines) durability** — it is the backbone of AWS data storage and one of the most-used services in the cloud.
 
 **Key numbers to memorize:**
 
@@ -58,6 +60,32 @@ Amazon S3 (Simple Storage Service) is an **object storage service** — not a fi
 | Buckets per account | 100 (soft limit, can be raised to 1,000) |
 | Objects per bucket | Unlimited |
 | Key (path) length | 1,024 bytes UTF-8 |
+
+### Common S3 Use Cases
+
+- **Static website hosting** — serve HTML/CSS/JS from S3 + CloudFront (free SSL, global CDN)
+- **Data lake storage** — store raw data in S3; query with Athena, Redshift Spectrum, or EMR
+- **Backup and archive** — replace tape with Glacier Deep Archive at $0.00099/GB/month
+- **Application file uploads** — user-uploaded images, videos, and documents
+- **Log aggregation** — CloudWatch, ALB, CloudFront, and VPC Flow Logs all ship to S3
+- **Big data pipelines** — ingest → S3 → Glue/Spark → S3 → Athena/Redshift
+- **Disaster recovery** — Cross-Region Replication for geo-redundant copies
+- **Software distribution** — binary artifacts, installers, container image layers
+
+### S3 vs EBS vs EFS — When to Use Which
+
+| Feature | S3 | EBS | EFS |
+|---|---|---|---|
+| **Type** | Object storage | Block storage | File storage (NFS) |
+| **Access** | HTTPS REST API | Single EC2 only | Shared across EC2s |
+| **Best for** | Unstructured data, backups, static sites | OS volumes, databases | Shared file systems |
+| **Max size** | Unlimited | 64 TB per volume | Unlimited |
+| **Latency** | Milliseconds (API) | Sub-millisecond | Low |
+| **Price (us-east-1)** | $0.023/GB/month | $0.08/GB/month (gp3) | $0.30/GB/month |
+| **Durability** | 11 nines (3+ AZ) | Snapshot-based | Regional |
+| **Global access** | Yes (HTTPS) | No (AZ-bound) | No (region-bound) |
+
+> **Rule of thumb:** Use S3 for *things* (files, objects), EBS for *disks* (OS, databases), EFS for *shares* (shared workloads).
 
 ![S3 Architecture Overview](images/s3-overview.svg)
 
@@ -1760,6 +1788,135 @@ for event in response['Payload']:
 
 ---
 
+## 19. Common Errors & Troubleshooting
+
+### 403 Forbidden / AccessDenied
+
+The most common S3 error. Work through this checklist:
+
+1. **IAM policy** — Does the caller's IAM user/role have the required action (e.g. `s3:GetObject`) on the correct ARN?
+2. **Bucket policy** — Does a bucket policy `Deny` the action for that principal?
+3. **Block Public Access** — Is `RestrictPublicBuckets` or `BlockPublicPolicy` preventing a public-access policy from taking effect?
+4. **KMS encryption** — If the object is SSE-KMS encrypted, does the caller have `kms:Decrypt` on the key?
+5. **VPC Endpoint policy** — If traffic goes through a VPC Gateway Endpoint, does the endpoint policy allow the action?
+6. **Service Control Policy (SCP)** — Check whether an AWS Organizations SCP is blocking the action at the account level.
+
+```bash
+# Simulate effective permissions for a role
+aws iam simulate-principal-policy \
+  --policy-source-arn arn:aws:iam::123456789:role/MyRole \
+  --action-names s3:GetObject \
+  --resource-arns arn:aws:s3:::my-bucket/my-key
+```
+
+### NoSuchKey
+
+The object key does not exist. Common causes:
+
+- **Case sensitivity** — S3 keys are case-sensitive: `Photo.jpg ≠ photo.jpg`
+- **Trailing slash** — `images/` and `images` are different keys
+- **Race condition** — Object was deleted between list and get; always handle this error in code
+
+### Slow Uploads
+
+- Enable **Transfer Acceleration** — routes uploads through CloudFront edge nodes to AWS backbone
+- Use **multipart upload** for files > 100 MB (parallel parts = better throughput)
+- Upload from the **same AWS region** as the bucket when possible
+- Check client-side network egress — many ISPs throttle upload speeds
+
+### BucketAlreadyExists
+
+Bucket names are **globally unique** across all AWS accounts. If the name is taken, choose a different one. Use a consistent naming pattern: `<company>-<env>-<purpose>` (e.g. `acme-prod-assets`, `acme-dev-logs`).
+
+### Stale / Eventually Consistent Reads
+
+Since December 2020, **S3 provides strong read-after-write consistency** for all operations. If you observe stale reads, the culprit is almost certainly a CDN, proxy cache, or client-side cache — not S3 itself. Check `Cache-Control` headers and CloudFront TTL settings.
+
+### Incomplete Multipart Uploads Accumulating Cost
+
+Abandoned multipart uploads are billed as storage even though no object is visible. Add a lifecycle rule to abort them automatically:
+
+```json
+{
+  "ID": "abort-incomplete-mpu",
+  "Status": "Enabled",
+  "Filter": {},
+  "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 7 }
+}
+```
+
+### Cross-Region Latency
+
+Requests from a client in one region to a bucket in another region will have higher latency. Mitigations:
+
+- **Cross-Region Replication** — maintain a read replica in the client's region
+- **CloudFront** — cache content at 400+ edge locations globally
+- **Transfer Acceleration** — optimise large upload paths via AWS backbone
+
+---
+
+## 20. FAQ
+
+### What is Amazon S3?
+
+Amazon S3 (Simple Storage Service) is AWS's scalable object storage service. Files (called *objects*) are stored in containers (called *buckets*) and accessed over HTTPS using a REST API. S3 automatically replicates data across at least three Availability Zones, providing **99.999999999% (11 nines) durability**.
+
+### How much does S3 cost?
+
+S3 pricing has three main components in us-east-1: **storage** ($0.023/GB/month for Standard), **requests** ($0.0004 per 1,000 GET requests), and **data transfer out** ($0.09/GB to the internet). There is no charge for data ingress or for traffic between S3 and other AWS services in the same region. Use the [AWS Pricing Calculator](https://calculator.aws) for a full estimate.
+
+### Is S3 a database?
+
+No. S3 is object storage — not a relational or NoSQL database. You cannot run queries against S3 natively (use Athena for that). For structured data, use RDS, DynamoDB, or Redshift. S3 is best for unstructured or semi-structured data (files, images, JSON, CSV, Parquet).
+
+### Can S3 host a website?
+
+Yes — static sites only. S3 hosts HTML, CSS, JavaScript, and media files. It does not execute server-side code (PHP, Python, Node.js). Combine S3 (static assets) + CloudFront (HTTPS/CDN) + Route 53 (custom domain) for a production-ready static site. See [Section 12](#12-static-website-hosting).
+
+### What is the difference between S3 and a file system?
+
+S3 is a flat key-value store — there are no real directories. `images/2024/photo.jpg` is just a key string with slashes, not a file path. Consequences: no atomic rename (you must copy + delete), no in-place update (upload a new object to replace the old one), no random-write access. These constraints enable massive horizontal scale but make S3 unsuitable as a general-purpose file system.
+
+### What is an S3 bucket policy?
+
+A bucket policy is a JSON access-control document attached to a bucket that specifies who (IAM users, roles, accounts, or the public) can perform which actions (`s3:GetObject`, `s3:PutObject`, etc.) and under what conditions. Bucket policies and IAM identity policies are evaluated together — access requires both to allow and neither to deny. See [Section 7](#7-security--access-control).
+
+### How do I make an S3 object public?
+
+1. Disable Block Public Access on the bucket
+2. Attach a bucket policy granting `s3:GetObject` to `"Principal": "*"`
+
+For temporary sharing without making the object permanently public, generate a [pre-signed URL](#11-pre-signed-urls) instead.
+
+### What is S3 Intelligent-Tiering?
+
+Intelligent-Tiering automatically moves objects between Frequent, Infrequent, and Archive tiers based on access patterns — no manual intervention or retrieval fees. A small per-object monitoring fee applies ($0.0025 per 1,000 objects/month). Objects smaller than 128 KB are always billed at the Frequent Access rate. Best choice when access patterns are unknown or unpredictable.
+
+### How do I reduce S3 costs?
+
+1. Move cold data to Standard-IA, Glacier IR, or Deep Archive
+2. Set up **Lifecycle Policies** to automate tier transitions and expiration
+3. Enable **Intelligent-Tiering** for unpredictable access patterns
+4. Enable **S3 Storage Lens** to identify cold and wasted storage
+5. Put **CloudFront** in front of S3 — S3-to-CloudFront transfer is free; edge caching cuts origin hits
+6. Add a lifecycle rule to abort incomplete multipart uploads
+
+See [Section 16](#16-cost-optimization) for details.
+
+### What is a presigned URL?
+
+A presigned URL is a time-limited, signed URL that grants temporary access to a private S3 object without requiring the recipient to have AWS credentials. You generate it with your IAM credentials via the AWS SDK. The recipient can GET (download) or PUT (upload) directly to S3 using only the URL. Maximum expiry is 7 days with SigV4. See [Section 11](#11-pre-signed-urls).
+
+### Does S3 support versioning?
+
+Yes. When versioning is enabled, S3 retains every version of every object. Deleting an object places a *delete marker* (soft delete) — the object can be restored by removing the marker. Permanently deleting requires specifying the version ID. Versioning protects against accidental deletes and overwrites but increases storage costs. See [Section 8](#8-versioning).
+
+### What AWS certifications cover S3?
+
+S3 is a major topic in the **AWS Certified Solutions Architect – Associate**, **AWS Certified Developer – Associate**, and **AWS Certified SysOps Administrator – Associate** exams. Key areas: storage classes, lifecycle policies, encryption (SSE-S3, SSE-KMS, SSE-C), replication, presigned URLs, and S3 event notifications.
+
+---
+
 ## Additional Resources
 
 | Resource | URL |
@@ -1779,6 +1936,12 @@ for event in response['Payload']:
 `aws` `amazon-s3` `s3` `object-storage` `cloud-storage` `aws-cli` `boto3` `python`
 `aws-tutorial` `aws-guide` `devops` `cloud-computing` `iam` `aws-security`
 `aws-certification` `solutions-architect` `serverless` `infrastructure`
+`s3-bucket-policy` `s3-lifecycle` `s3-replication` `s3-presigned-url`
+`s3-static-website` `s3-event-notifications` `s3-multipart-upload` `s3-versioning`
+`aws-s3-best-practices` `aws-s3-pricing` `s3-glacier` `s3-intelligent-tiering`
+`s3-vs-ebs` `s3-troubleshooting` `s3-access-denied` `s3-cors`
+`aws-developer-associate` `aws-sysops-associate` `aws-solutions-architect`
+`cloudfront` `athena` `aws-lambda` `sqs` `sns` `eventbridge`
 
 ---
 
